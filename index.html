@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boxcars - Card Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="header">
+    <h1 class="title">Boxcars - Card Game</h1>
+    <div class="title-buttons">
+      <button class="howto-btn btn-blue" id="howto-btn">How to Play</button>
+      <div class="mode-buttons">
+        <button data-mode="1">1 Player</button>
+        <button data-mode="2">2 Players</button>
+        <button data-mode="3">3 Players</button>
+      </div>
+      <button class="howto-btn btn-red" id="vscomp-btn">Vs Comp</button>
+      <button class="howto-btn btn-red-plus" id="vscompplus-btn">Vs Comp+</button>
+      <button class="howto-btn btn-green" id="hs-btn">High Scores</button>
+    </div>
+  </div>
+
+  <!-- Top table: the CURRENT player's row, rebuilt by script.js each turn.
+       Cells in order: player label | spacer | 5 hand slots | spacer |
+       22 draw-deck cells | info cell (card count, score, End turn). -->
+  <table class="hand-table">
+    <tr id="top-row"></tr>
+  </table>
+
+  <!-- The board: 15 wide x 6 high, thick-bordered drop cells. Shared by both
+       players. -->
+  <table class="board" id="board"></table>
+
+  <!-- Hotseat "Player N ready?" popup, hidden until a turn ends. -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <p id="modal-msg"></p>
+      <button id="modal-yes">Yes</button>
+    </div>
+  </div>
+
+  <!-- How to Play popup. -->
+  <div id="howto-modal" class="modal hidden">
+    <div class="howto-box">
+      <button class="howto-close" id="howto-close" aria-label="Close">✕</button>
+      <h2>How to Play</h2>
+
+      <h3>Objective</h3>
+      <p>Build and improve groups of sequential cards on a shared play area while claiming ownership of valuable cards. At the end of the game, the player with the highest score wins.</p>
+
+      <h3>Components</h3>
+      <ul>
+        <li>One standard 54-card deck (including two Jokers)</li>
+        <li>Two players</li>
+      </ul>
+
+      <h3>Setup</h3>
+      <ul>
+        <li>Shuffle the deck thoroughly.</li>
+        <li>Deal half of the deck face down to each player to form their draw deck.</li>
+        <li>Each player draws five cards.</li>
+        <li>Players may only have a max of five cards in their hand at any time.</li>
+        <li>Players take turns performing actions, gaining points.</li>
+        <li>At the end of the game, the player with the most points wins.</li>
+      </ul>
+
+      <h3>The Play Area</h3>
+      <ul>
+        <li>Players place their cards into a shared play area (called the board), one at a time.</li>
+        <li>Cards can either be placed as a &ldquo;single&rdquo; (with no left or right neighbors) or to the left or right of another card, forming (or building upon) a group.</li>
+        <li>Singles are considered ownerless.</li>
+        <li>When singles become a part of a group, the current player takes ownership of the single (not the group).</li>
+        <li>Groups can contain cards owned by multiple players.</li>
+      </ul>
+
+      <h3>Groups</h3>
+      <ul>
+        <li>Groups can contain between 2 and 13 cards, and must be built in ascending sequential rank order from left to right.</li>
+      </ul>
+      <p class="howto-example">Example: &rarr; A &rarr; 2 &rarr; 3 &rarr; 4 &rarr; 5 &rarr; 6 &rarr; 7 &rarr; 8 &rarr; 9 &rarr; 10 &rarr; J &rarr; Q &rarr; K &rarr;</p>
+      <ul>
+        <li>&ldquo;Rank&rdquo; refers to a card&rsquo;s number or letter, and does not involve suit.</li>
+        <li>Groups and singles on the board can be moved by either player (to maintain neatness or to merge them into groups).</li>
+        <li>Groups and singles can only be merged into larger groups if the new group is 13 cards or less, and maintains ascending sequential ranks.</li>
+        <li>Ace may appear either before a Two or after a King.</li>
+        <li>Groups cannot be broken up, and once a group reaches 13 cards, no more can be added. However, a group&rsquo;s cards can be replaced (discussed later).</li>
+        <li>Groups must be moved as a unit. They cannot be divided up.</li>
+      </ul>
+
+      <h3>Score</h3>
+      <ul>
+        <li>Cards in a group have a point value based on the card&rsquo;s neighbors.</li>
+        <li>A card next to a card of the same suit gains 5 points.</li>
+        <li>A card next to a card of the same color (but not suit) gains 2 points.</li>
+        <li>A card next to a card of a different color gains 1 point.</li>
+      </ul>
+      <p class="howto-example">Example: 5&spades; &ndash; 6&spades; &ndash; 7&clubs; &ndash; 8&hearts;
+- The 5&spades; is worth 5 points.
+- The 6&spades; is worth 7 points (2+5).
+- The 7&clubs; is worth 3 points (1+2).
+- The 8&hearts; is worth 1 point.</p>
+      <ul>
+        <li>In groups of 13 cards, the edge cards are considered neighbors for scoring (they &ldquo;Wrap Around&rdquo;).</li>
+        <li>Note: a card can be worth a max of 10 points on the board, if both of its neighbors are of the same suit.</li>
+        <li>Jokers add bonus points (discussed next).</li>
+        <li>At the end of the game, players lose 5 points for each card they have in their hand or in their deck.</li>
+      </ul>
+
+      <h3>Jokers</h3>
+      <ul>
+        <li>Jokers are wild cards, with no suit.</li>
+        <li>Jokers can represent any rank in a group.</li>
+        <li>Jokers can also be played as singles with no rank.</li>
+        <li>Jokers do not give or receive points and are always worth 0 points on the board.</li>
+        <li>Jokers on the board give 40 bonus points to the owning player&rsquo;s score.</li>
+        <li>If a group is made with only 2 jokers, both have no rank.</li>
+        <li>A Joker in a group with normal cards will assume the correct rank (but no suit) to continue a rank sequence.</li>
+      </ul>
+      <p class="howto-example">Example:
+- In J &ndash; 5&spades; &ndash; 6&spades; the joker is 4.
+- In J &ndash; J &ndash; 8&spades; the jokers are 6 and 7.</p>
+      <ul>
+        <li>Because Jokers do not add any points, they can be replaced by any card with a corresponding rank.</li>
+      </ul>
+
+      <h3>Replacements</h3>
+      <p>Players can replace any card on the board with a card from their hand if:</p>
+      <ul>
+        <li>The card has the same rank.</li>
+        <li>The card improves the point value of the replaced card.</li>
+      </ul>
+      <p class="howto-example">Example: 5&spades; &ndash; 6&spades; &ndash; 7&clubs; &ndash; 8&hearts; &ndash; 9&spades;
+- The 7&clubs; could be replaced with a 7&spades; or 7&hearts; increasing the point value from 3 to 6.
+- The 8&hearts; could be replaced with an 8&clubs; or 8&spades; increasing the point value from 2 to 7.
+- The 9&spades; could be replaced with a 9&hearts; increasing the point value from 1 to 5.
+- The 9&spades; could be replaced with a 9&diams; increasing the point value from 1 to 2.
+- 5&spades; and 6&spades; can not be replaced, because nothing can increase their current value.</p>
+      <ul>
+        <li>Cards that are replaced go to the current player&rsquo;s hand.</li>
+        <li>The card that was put in play is owned by the current player.</li>
+      </ul>
+
+      <h3>Ownership</h3>
+      <ul>
+        <li>Single cards played to the board outside of a group are unowned.</li>
+        <li>Whenever an ownerless single becomes part of a group for any reason, the current player becomes its owner.</li>
+        <li>A card played as a replacement is owned by the current player.</li>
+        <li>Groups of cards that are moved or merged maintain their current ownership.</li>
+      </ul>
+
+      <h3>Turns</h3>
+      <p>During their turn, players can perform any number of the following actions:</p>
+      <ul>
+        <li>Play a card from their hand to the play area.</li>
+        <li>Move/merge a single or a group.</li>
+        <li>Replace cards in a group.</li>
+      </ul>
+      <ul>
+        <li>A player may end their turn at any time, after performing any number of actions (or no actions).</li>
+        <li>At the end of a player&rsquo;s turn, they draw cards from their deck until they have 5 cards, or the deck is empty.</li>
+      </ul>
+
+      <h3>Final Scoring</h3>
+      <p>The game ends when a player starts a turn with no cards in hand. The final score is then calculated for each player:</p>
+      <ul>
+        <li>Add up the point values of their cards on the board.</li>
+        <li>Add 40 points for each joker on the board that they own.</li>
+        <li>Subtract 5 points for every card remaining in their hand or deck.</li>
+      </ul>
+      <p>The player with the highest final score wins.</p>
+
+      <h3>Playing with Physical Cards</h3>
+      <ul>
+        <li>Ownership is tracked by card orientation.</li>
+        <li>Player One places owned cards in the normal orientation.</li>
+        <li>Player Two rotates owned cards either 90&deg; or 180&deg; before placing them.</li>
+        <li>You can try to play with 3 or 4 players, each having a different card orientation.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- High Scores popup. -->
+  <div id="hs-modal" class="modal hidden">
+    <div class="hs-box">
+      <button class="howto-close" id="hs-close" aria-label="Close">✕</button>
+      <h2>High Scores</h2>
+      <div id="hs-content"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

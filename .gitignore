@@ -1,0 +1,15 @@
+# Dependencies (this project has none, but keep npm noise out of the repo)
+node_modules/
+package-lock.json
+
+# Logs & OS/editor cruft
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Claude Code personal/local settings
+.claude/settings.local.json

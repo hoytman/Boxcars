@@ -1,0 +1,11 @@
+{
+  "name": "boxcars",
+  "version": "1.0.0",
+  "description": "Boxcars — a shared-board card game, playable in the browser against a human or the computer.",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes http-server -p 8080 -c-1 ."
+  },
+  "license": "MIT",
+  "private": true
+}
